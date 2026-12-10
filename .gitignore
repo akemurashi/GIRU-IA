@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------- secretos
+.env
+*.key
+
+# ---------------------------------------------------------------- Python
+.venv/
+venv*/
+libs/
+__pycache__/
+*.pyc
+
+# ---------------------------------------------------------------- datos (se entregan aparte, ver README)
+# Corpus e índice: contienen el texto completo de los documentos
+grafo/input/
+grafo/output/
+grafo/lancedb/
+grafo/cache/
+grafo/cache_emb/
+grafo/mapping.json
+grafo/troceo_revision.csv
+grafo/tokens_indexacion.jsonl
+buscador/lancedb_buscador/
+buscador/chunks_revision.jsonl
+# Salidas del post-proceso de vigencias (se regeneran con vigencias/postproceso.py)
+grafo/vigencias/
+vigencias_*.json
+reporte_vigencias.txt
+*.zip
+INDICE.json
+
+# Conversaciones de los usuarios del chatbot
+sesiones_datos/
+*.db
+
+# ---------------------------------------------------------------- locales
+entorno.ps1
+*.log
+tokens_por_etapa.csv
+evaluacion/
+respaldo_*/
+*.bak

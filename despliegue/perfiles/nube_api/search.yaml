@@ -1,0 +1,5 @@
+# Modelo que redacta las respuestas del chatbot (local, cascade, document, agent y global).
+local_search_endpoint: llm_nube
+local_search_model: ${GIRU_LLM_MODELO}
+global_search_endpoint: llm_nube
+global_search_model: ${GIRU_LLM_MODELO}

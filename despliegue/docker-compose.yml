@@ -1,0 +1,58 @@
+# GIRU-IA con Docker Compose. Desde la RAÍZ del repo:
+#   docker compose -f despliegue/docker-compose.yml --env-file .env up -d
+#
+# Escenarios (ver docs/DESPLIEGUE.md):
+#   - LLM por API de pago: este archivo tal cual + perfil despliegue/perfiles/nube_api
+#     copiado a grafo/. Ollama solo sirve bge-m3 y corre en CPU.
+#   - Todo con Ollama y GPU: descomentar el bloque "deploy" de ollama y descargar
+#     también el modelo de generación (qwen2.5:32b).
+services:
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_modelos:/root/.ollama
+    environment:
+      - OLLAMA_NUM_PARALLEL=${OLLAMA_NUM_PARALLEL:-3}
+      - OLLAMA_KEEP_ALIVE=24h
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # Descarga bge-m3 (y opcionalmente el LLM) la primera vez y termina.
+  ollama-modelos:
+    image: ollama/ollama:latest
+    depends_on: [ollama]
+    volumes:
+      - ollama_modelos:/root/.ollama
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull bge-m3 && for m in ${GIRU_MODELOS_EXTRA:-}; do ollama pull $$m; done"]
+    restart: "no"
+
+  api:
+    build:
+      context: ..
+      dockerfile: despliegue/Dockerfile
+    restart: unless-stopped
+    depends_on: [ollama]
+    env_file: ../.env
+    environment:
+      - GIRU_OLLAMA=http://ollama:11434
+      - GIRU_OLLAMA_V1=http://ollama:11434/v1
+      - GIRU_CACHE_EMB_DIR=/datos/cache_emb
+    ports:
+      - "8000:8000"
+    volumes:
+      # grafo/ completo: grail.yaml, prompts, perfiles copiados, output/, lancedb/, mapping.json
+      - ../grafo:/app/grafo
+      - ../buscador/lancedb_buscador:/app/buscador/lancedb_buscador:ro
+      - giru_datos:/datos
+
+volumes:
+  ollama_modelos:
+  giru_datos:

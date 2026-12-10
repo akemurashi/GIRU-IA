@@ -1,0 +1,23 @@
+# Servicio systemd para la API GIRU-IA (Linux, sin Docker).
+# Ajustar las rutas y el usuario; luego:
+#   sudo cp despliegue/giru-ia.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now giru-ia
+#   journalctl -u giru-ia -f
+[Unit]
+Description=GIRU-IA API (FastAPI :8000)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=giru
+WorkingDirectory=/opt/giru-ia
+EnvironmentFile=/opt/giru-ia/.env
+ExecStart=/opt/giru-ia/.venv/bin/python run_api.py
+Restart=on-failure
+RestartSec=10
+# El primer arranque carga el grafo y precalienta (~40 s con GPU, minutos en CPU)
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target

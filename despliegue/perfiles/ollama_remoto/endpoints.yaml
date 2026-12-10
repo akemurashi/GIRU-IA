@@ -1,0 +1,5 @@
+# Perfil "Ollama en otra máquina": todo sigue en Ollama (sin tokens), pero el
+# servidor de modelos no está en localhost. Copiar a grafo/ y fijar GIRU_OLLAMA_V1
+# (y GIRU_OLLAMA para la API) con la dirección de ese servidor.
+ollama:
+  base_url: ${GIRU_OLLAMA_V1:-http://localhost:11434/v1}

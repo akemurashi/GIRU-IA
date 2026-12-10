@@ -1,0 +1,23 @@
+# Perfil "nube con tokens": el LLM se consume por API de pago (protocolo
+# compatible con OpenAI) y los embeddings bge-m3 siguen en Ollama (CPU basta).
+# Copiar los .yaml de esta carpeta a grafo/ para activarlo (ver docs/DESPLIEGUE.md).
+#
+# La clave NUNCA va en este archivo: se lee de la variable indicada en api_key_env.
+
+# Ollama de los embeddings (misma máquina o contenedor vecino)
+ollama:
+  base_url: ${GIRU_OLLAMA_V1:-http://localhost:11434/v1}
+
+# Proveedor del LLM. Dejar UNO y borrar los demás, o dejarlos y elegir con
+# llm.endpoint / search.local_search_endpoint.
+llm_nube:
+  base_url: ${GIRU_LLM_BASE_URL}
+  api_key_env: GIRU_LLM_API_KEY
+  requires_key: true
+  notes: >
+    Cualquier proveedor compatible con OpenAI. Ejemplos de base_url:
+    Amazon Bedrock (mantle)  https://bedrock-mantle.us-east-1.api.aws/v1
+    Amazon Bedrock (runtime) https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1
+    OpenAI                   https://api.openai.com/v1
+    DeepInfra                https://api.deepinfra.com/v1/openai
+    OpenRouter               https://openrouter.ai/api/v1

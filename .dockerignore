@@ -1,0 +1,15 @@
+.env
+.git
+.venv
+venv*
+libs
+**/__pycache__
+**/sesiones_datos
+grafo/cache
+grafo/input
+grafo/vigencias
+*.zip
+*.log
+evaluacion
+vigencias
+docs

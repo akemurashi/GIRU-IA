@@ -1,0 +1,7 @@
+# Modelo de la INDEXACIÓN (extracción de entidades, dedup, reportes de comunidad).
+# Solo importa si se reindexa en la nube. Con API de pago se pueden subir las
+# llamadas simultáneas (límite: el rate limit del proveedor).
+endpoint: llm_nube
+model: ${GIRU_LLM_MODELO}
+concurrent_requests: 8
+request_timeout: 300

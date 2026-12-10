@@ -1,0 +1,55 @@
+﻿# GIRU-IA — proyecto GRAIL del chatbot y de las vigencias (antes dev\GIRU_IA_72b)
+# Tipos de entidad del corpus + vigencias en vocabulario cerrado. Ver docs/CONFIGURACION.md.
+# Indexar SIEMPRE con indexacion/indexar.py (troceo por documento), no con grail.cli.main.
+project_name: giru-ia-72b
+root_dir: .
+mode: knowledge_base
+
+llm:
+  endpoint: ollama
+  model: qwen2.5-72b-ctx24k      # modelo de INDEXACIÓN (variante num_ctx 16384: Modelfile-qwen72b-ctx16k)
+  concurrent_requests: 3          # = OLLAMA_NUM_PARALLEL (3, como en la corrida 72b)
+  request_timeout: 900
+  max_retries: 10
+  cache_enabled: false             # true MIENTRAS se indexa (permite cortar y retomar);
+                                  # false para servir y para medir (si no, responde desde caché)
+
+embeddings:
+  endpoint: ollama
+  model: bge-m3
+  max_batch_size: 16              # evita el fallo de /v1/embeddings
+  concurrent_requests: 4
+
+indexing:
+  entity_types: [NORMA, CARGO, UNIDAD, ORGANO_COLEGIADO, PROCESO, PROGRAMA, BENEFICIO, SEDE, ESTAMENTO,
+                 DOCUMENTO, ASIGNATURA, INFRACCION, SANCION, PERSON, ORGANIZATION]
+  # PERSON y ORGANIZATION los agrega GRAIL siempre
+  extract_relationship_types: true
+  relationship_types: [DEROGA, MODIFICA, COMPLEMENTA, REFERENCIA]   # RELATED se agrega solo
+  extraction_concurrency: 3
+
+community:
+  community_level: all            # reportes en todos los niveles, no solo 3 gruesos
+  report_concurrency: 3
+  # Para ahorrar ~2-3 h, los reportes pueden hacerse con el 14b (descomentar):
+  # community_report_model: qwen2.5-14b-ctx16k
+  # json_corrector_model: qwen2.5-14b-ctx16k
+
+prompts:
+  custom_paths: [./prompts]       # entity_relation.py y community_report.py en español
+
+vectorstore:
+  backend: lancedb
+
+storage:
+  backend: local
+  root: .
+
+search:
+  local_search_model: qwen2.5:32b     # modelo de CONSULTAS: local, cascade, document y agent
+  global_search_model: qwen2.5:32b
+  local_max_tokens: 20000       # de 10000
+  local_text_unit_prop: 0.6     # de 0.5
+  response_max_tokens: 2000
+
+
